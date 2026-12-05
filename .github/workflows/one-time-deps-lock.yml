@@ -19,6 +19,8 @@ jobs:
       - name: Regenerate compatible audited dependency lock
         run: |
           set +e
+          npm pkg set overrides.dompurify=3.5.0
+          npm install --package-lock-only --ignore-scripts --no-fund
           npm audit fix --package-lock-only --ignore-scripts --no-fund
           status=$?
           set -e
