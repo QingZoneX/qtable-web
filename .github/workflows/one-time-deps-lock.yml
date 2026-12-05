@@ -1,0 +1,50 @@
+name: One-time audited lock regeneration PR 25
+on:
+  push:
+    branches: [validation/deps-lock-25-20261205]
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: '22204895af858a0f3bee642cc203449991e4bd2a'
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Regenerate compatible audited dependency lock
+        run: |
+          set +e
+          npm audit fix --package-lock-only --ignore-scripts --no-fund
+          status=$?
+          set -e
+          echo "audit fix exit: $status"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const before=JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}));
+          const after=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          for (const [key,value] of Object.entries(after.packages)) {
+            if(JSON.stringify(before.packages[key])!==JSON.stringify(value)) console.log('QZPATCH|'+JSON.stringify({key,value}));
+          }
+          for (const key of Object.keys(before.packages)) {
+            if(!(key in after.packages)) console.log('QZPATCH|'+JSON.stringify({key,remove:true}));
+          }
+          console.log('QZMANIFEST|'+JSON.stringify(JSON.parse(fs.readFileSync('package.json','utf8'))));
+          console.log('QZCOUNT|'+Object.keys(after.packages).length);
+          JS
+      - name: Strict dependency audit
+        run: npm audit --audit-level=low
+      - name: Upload regenerated lock and manifest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regenerated-dependency-lock
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 7
