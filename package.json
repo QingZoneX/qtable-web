@@ -115,6 +115,7 @@
     "@visactor/vrender-kits": "1.1.17",
     "@visactor/vrender-components": "1.1.17",
     "@visactor/vrender-animate": "1.1.17",
-    "katex": "0.18.2"
+    "katex": "0.18.2",
+    "dompurify": "3.5.0"
   }
 }
