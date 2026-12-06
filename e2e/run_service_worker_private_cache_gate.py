@@ -245,7 +245,11 @@ def run_gate(base_url: str, result_path: Path) -> None:
         wait_for(
             lambda: not any(
                 name.startswith("qtable-") or name in {"api-v1", "static-v1"}
-                for name in _cache_snapshot(browser)
+                # Listing keys is non-mutating. Opening caches while the worker
+                # deletes them can recreate an empty cache and race cleanup.
+                for name in browser.evaluate_async(
+                    "const done = arguments[arguments.length - 1]; caches.keys().then(done);"
+                )
             ),
             timeout=15,
             label="logout private cache cleanup",
