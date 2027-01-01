@@ -18,8 +18,8 @@ import {
 import { useApolloClient, useQuery } from "@apollo/client/react";
 import { useParams } from "react-router-dom";
 import { toPng } from "html-to-image";
-import { Responsive, WidthProvider } from "react-grid-layout";
-import type { Layout, Layouts } from "react-grid-layout";
+import { Responsive, WidthProvider } from "react-grid-layout/legacy";
+import type { LayoutItem, ResponsiveLayouts } from "react-grid-layout/legacy";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import {
@@ -82,9 +82,9 @@ export function PublicDashboardPage() {
     [dashboard?.widgets, fullscreenWidgetId],
   );
 
-  const layouts = useMemo<Layouts>(() => {
+  const layouts = useMemo<ResponsiveLayouts>(() => {
     const widgets = dashboard?.widgets || [];
-    const toLayout = (widget: DashboardWidget, cols: number): Layout => {
+    const toLayout = (widget: DashboardWidget, cols: number): LayoutItem => {
       const base = normalizeLayout(widget.layout, 12);
       const scaled = scaleLayout(base, cols);
       return {
