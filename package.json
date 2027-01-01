@@ -116,6 +116,8 @@
     "@visactor/vrender-components": "1.1.18",
     "@visactor/vrender-animate": "1.1.18",
     "katex": "0.18.2",
-    "dompurify": "3.5.0"
+    "dompurify": "3.5.0",
+    "html-react-parser": "6.1.16",
+    "minimatch": "11.0.33"
   }
 }
