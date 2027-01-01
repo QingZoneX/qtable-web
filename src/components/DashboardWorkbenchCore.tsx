@@ -30,8 +30,8 @@ import { FieldTypeIcon } from "./SmartTable/FieldTypeIcon";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
 import { useParams } from "react-router-dom";
 import { toPng } from "html-to-image";
-import { Responsive, WidthProvider } from "react-grid-layout";
-import type { Layout, Layouts } from "react-grid-layout";
+import { Responsive, WidthProvider } from "react-grid-layout/legacy";
+import type { Layout, LayoutItem, ResponsiveLayouts } from "react-grid-layout/legacy";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import { useAuthStore } from "../store/authStore";
@@ -312,9 +312,9 @@ export function DashboardWorkbench({ embedded }: { embedded?: boolean }) {
     [apollo.cache, dashboard, dashboardId, scheduleFlush, workspaceId],
   );
 
-  const layouts = useMemo<Layouts>(() => {
+  const layouts = useMemo<ResponsiveLayouts>(() => {
     const widgets = dashboard?.widgets ?? [];
-    const toItem = (w: DashboardWidget, cols: number): Layout => {
+    const toItem = (w: DashboardWidget, cols: number): LayoutItem => {
       const base = normalizeLayout(w.layout, 12);
       const scaled = scaleLayout(base, cols);
       return {
@@ -337,7 +337,7 @@ export function DashboardWorkbench({ embedded }: { embedded?: boolean }) {
   }, [dashboard?.widgets]);
 
   const commitGridLayout = useCallback(
-    (gridLayout: Layout[]) => {
+    (gridLayout: Layout) => {
       if (!dashboard) return;
       const currentById = new Map<string, WidgetLayout>(
         (dashboard.widgets || []).map((w) => [w.id, normalizeLayout(w.layout, 12)]),
@@ -951,8 +951,8 @@ export function DashboardWorkbench({ embedded }: { embedded?: boolean }) {
                   compactType="vertical"
                   preventCollision={false}
                   onBreakpointChange={(_breakpoint: string, cols: number) => setActiveCols(cols)}
-                  onDragStop={(layout: Layout[]) => commitGridLayout(layout)}
-                  onResizeStop={(layout: Layout[]) => commitGridLayout(layout)}
+                  onDragStop={(layout: Layout) => commitGridLayout(layout)}
+                  onResizeStop={(layout: Layout) => commitGridLayout(layout)}
                 >
                   {(dashboard.widgets || []).map((w) => (
                     <div
